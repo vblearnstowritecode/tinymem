@@ -117,7 +117,7 @@ organised by folder.
 Requires Python 3.9+ and the `claude` CLI on your PATH. Nothing else.
 
 ```bash
-git clone https://github.com/YOUR-NAME/tinymem.git
+git clone https://github.com/vblearnstowritecode/tinymem.git
 cd tinymem
 python install.py
 ```
