@@ -84,6 +84,46 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
+def get_watermark(conn: sqlite3.Connection, session_id: str) -> int:
+    """
+    How far into this session's transcript we have already summarized.
+    0 means "nothing read yet", and line numbers are 1-based, so that works.
+    """
+    row = conn.execute(
+        "SELECT last_line FROM state WHERE session_id = ?", (session_id,)
+    ).fetchone()
+    return row[0] if row else 0
+
+
+def set_watermark(conn: sqlite3.Connection, session_id: str, last_line: int) -> None:
+    """
+    Move the bookmark forward. Must happen BEFORE the summarize job is
+    launched -- otherwise the next turn counts the same turns again and we
+    pay for the same summary twice.
+    """
+    conn.execute(
+        "INSERT INTO state (session_id, last_line) VALUES (?, ?)"
+        " ON CONFLICT(session_id) DO UPDATE SET last_line = excluded.last_line",
+        (session_id, last_line),
+    )
+    conn.commit()
+
+
+def recent_notes(conn: sqlite3.Connection, project: str, limit: int = 20) -> list:
+    """
+    The newest notes for one project, oldest first so they read as a story.
+
+    This is the only query the SessionStart hook runs. It blocks Claude Code,
+    so it has to stay a plain indexed lookup -- no model call, no scan.
+    """
+    rows = conn.execute(
+        "SELECT kind, text, created_at FROM notes"
+        " WHERE project = ? ORDER BY created_at DESC, id DESC LIMIT ?",
+        (project, limit),
+    ).fetchall()
+    return list(reversed(rows))
+
+
 if __name__ == "__main__":
     conn = connect()
     tables = [
