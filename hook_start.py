@@ -60,10 +60,35 @@ def run(payload: dict) -> str:
     return format_notes(rows)
 
 
+def write_out(text: str, stream=None) -> None:
+    """
+    Print the notes without ever raising.
+
+    Notes contain whatever the model wrote -- em-dashes, arrows, accents. On
+    Windows stdout is often cp1252, which cannot encode all of that. An
+    unhandled UnicodeEncodeError here would be caught by main() and injected
+    as silence, which is the worst possible failure: memory that looks like
+    it is working and is not. So we force UTF-8 and fall back to replacing
+    anything that still will not fit.
+    """
+    stream = stream or sys.stdout
+    try:
+        stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass  # not a real console stream; the fallback below still applies
+
+    try:
+        stream.write(text + "\n")
+    except UnicodeEncodeError:
+        encoding = getattr(stream, "encoding", None) or "ascii"
+        safe = text.encode(encoding, errors="replace").decode(encoding, "replace")
+        stream.write(safe + "\n")
+
+
 def main() -> int:
     text = run(read_hook_input())
     if text:
-        print(text)
+        write_out(text)
     return 0
 
 

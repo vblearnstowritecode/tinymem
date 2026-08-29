@@ -266,5 +266,43 @@ class StartHookTests(HookTestCase):
         self.assertEqual(hook_start.run({}), "")
 
 
+class WriteOutTests(unittest.TestCase):
+    """
+    Notes contain whatever the model wrote. Printing must never raise, or
+    main() swallows it and the session silently gets no memory at all.
+    """
+
+    def test_plain_text(self):
+        out = io.StringIO()
+        hook_start.write_out("hello", out)
+        self.assertEqual(out.getvalue(), "hello\n")
+
+    def test_unicode_on_a_stream_that_cannot_encode_it(self):
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+        hook_start.write_out("timeout — moved → config ✓", stream)
+        stream.flush()
+        self.assertIn(b"timeout", raw.getvalue())
+
+    def test_ascii_only_stream_still_writes_something(self):
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="ascii", errors="strict")
+        hook_start.write_out("café — naïve ✓", stream)
+        stream.flush()
+        self.assertIn(b"na", raw.getvalue())
+
+    def test_stream_without_reconfigure_is_fine(self):
+        class Bare:
+            encoding = "utf-8"
+            def __init__(self):
+                self.text = ""
+            def write(self, s):
+                self.text += s
+
+        bare = Bare()
+        hook_start.write_out("arrows → here", bare)
+        self.assertIn("arrows", bare.text)
+
+
 if __name__ == "__main__":
     unittest.main()

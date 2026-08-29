@@ -167,7 +167,7 @@ Environment variables, all optional:
 ## Tests
 
 ```bash
-python -m unittest discover        # 127 tests, ~2s, offline and free
+python -m unittest discover        # 131 tests, ~2s, offline and free
 TINYMEM_LIVE=1 python -m unittest discover   # adds real `claude -p` calls
 ```
 
