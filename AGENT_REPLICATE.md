@@ -19,14 +19,14 @@ python install.py
 
 Management commands:
 ```bash
-python install.py --status      # check hook registration
-python install.py --uninstall   # remove hooks
+python install.py --status # check hook registration
+python install.py --uninstall # remove hooks
 ```
 
 Instant kill switch (no session restart needed):
 ```bash
-touch ~/.tinymem/OFF            # disable both hooks (~2ms exit)
-rm ~/.tinymem/OFF               # re-enable
+touch ~/.tinymem/OFF # disable both hooks (~2ms exit)
+rm ~/.tinymem/OFF # re-enable
 ```
 
 ## 3. Environment Variables (all optional)
@@ -48,8 +48,8 @@ python -c "import db; [print(r) for r in db.connect().execute('SELECT created_at
 
 Run tests:
 ```bash
-python -m unittest discover                  # 131 offline unit tests (~2s, free)
-TINYMEM_LIVE=1 python -m unittest discover   # includes live `claude -p` calls
+python -m unittest discover # 131 offline unit tests (~2s, free)
+TINYMEM_LIVE=1 python -m unittest discover # includes live `claude -p` calls
 ```
 
 Note: `test_end_to_end.py` runs hooks as real subprocesses and asserts `hook_stop.py` returns in under 3 seconds.
